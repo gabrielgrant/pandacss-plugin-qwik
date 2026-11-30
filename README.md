@@ -79,10 +79,11 @@ shape it relies on changes, codegen fails with an error naming the file.
 
 These come from Panda or Qwik and apply to native support too:
 
-- With `pandacss({ transform: true })`, Panda's transform rewrites the `cva()` call inside the generated factory, so
-  `styled(el, { base, variants })` with an inline config renders without its classes
-  ([repro](https://github.com/gabrielgrant/panda-repro-transform-rewrites-factory-cva)). Use config recipes or leave
-  the transform off.
+- Before Panda 2.6.0, `pandacss({ transform: true })` also transformed the generated factory and rewrote its `cva()`
+  call, so `styled(el, { base, variants })` with an inline config rendered without its classes
+  ([repro](https://github.com/gabrielgrant/panda-repro-transform-rewrites-factory-cva)). Panda 2.6.0's Vite and Bun
+  plugins skip the generated files (chakra-ui/panda#4086), and the example passes with the transform on. The Rollup
+  and webpack adapters have not been checked; on Panda 2.5, use config recipes or leave the transform off.
 
 ## Development
 
