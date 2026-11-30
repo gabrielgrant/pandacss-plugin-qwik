@@ -82,7 +82,8 @@ These come from Panda or Qwik and apply to native support too:
 - Before Panda 2.6.0, `pandacss({ transform: true })` also transformed the generated factory and rewrote its `cva()`
   call, so `styled(el, { base, variants })` with an inline config rendered without its classes
   ([repro](https://github.com/gabrielgrant/panda-repro-transform-rewrites-factory-cva)). Panda 2.6.0's Vite and Bun
-  plugins skip the generated files (chakra-ui/panda#4086), and the example passes with the transform on. The Rollup
+  plugins skip the generated files (chakra-ui/panda#4086), and the same Qwik output passed its browser checks with the
+  transform on in Panda's own Qwik sandbox. The Rollup
   and webpack adapters have not been checked; on Panda 2.5, use config recipes or leave the transform off.
 
 ## Development
