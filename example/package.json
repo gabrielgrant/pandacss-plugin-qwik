@@ -15,10 +15,10 @@
     "qwik": "qwik"
   },
   "devDependencies": {
-    "@pandacss/dev": "2.5.0",
-    "@pandacss/preset-base": "2.5.0",
-    "@pandacss/preset-panda": "2.5.0",
-    "@pandacss/vite": "2.5.0",
+    "@pandacss/dev": "2.6.0",
+    "@pandacss/preset-base": "2.6.0",
+    "@pandacss/preset-panda": "2.6.0",
+    "@pandacss/vite": "2.6.0",
     "@qwik.dev/core": "2.0.0-rc.5",
     "@qwik.dev/router": "2.0.0-rc.5",
     "@types/node": "^22.0.0",
