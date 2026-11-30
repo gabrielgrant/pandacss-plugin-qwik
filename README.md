@@ -34,7 +34,7 @@ export default defineConfig({
 ```
 
 All `outExtension` values (`js`, `mjs`, `ts`), `forceImportExtension`, `jsxFactory` and `jsxStyleProps` modes are
-supported. Checked against `@pandacss/dev` 2.5.0 and `@qwik.dev/core` 2.0.0-rc.5.
+supported. Checked against `@pandacss/dev` 2.5.0 and 2.6.0, and `@qwik.dev/core` 2.0.0-rc.5.
 
 `class` takes anything Qwik accepts (a string, an array, an object of booleans, nested lists or a signal of one) on
 `styled`, pattern and recipe-context components, and is merged after Panda's classes.
@@ -42,10 +42,12 @@ supported. Checked against `@pandacss/dev` 2.5.0 and `@qwik.dev/core` 2.0.0-rc.5
 ## Recipe contexts in Qwik
 
 `createSlotRecipeContext` and `createRecipeContext` have the same API as Panda's React output (`withProvider`,
-`withContext`, `withRootProvider`, `PropsProvider`, `usePropsContext`). Qwik adds a few rules:
+`withContext`, `withRootProvider`, `PropsProvider`, `usePropsContext`, and `useClassNames` on slot contexts). Qwik adds
+a few rules:
 
 - Call them, and the `with*` functions, at module top level.
-- `usePropsContext` is a hook: call it inside a `component$`.
+- `usePropsContext` and `useClassNames` are hooks: call them inside a `component$`. A component that reads
+  `useClassNames()` re-renders when the root's variants change, also after resume.
 - Parts can wrap tags, `component$` components and plain function components, and their options (including
   `defaultProps` and `shouldForwardProp`) don't need to be serializable.
 - Context ids come from the recipe name (or a hash of an `sva`/`cva` config), because they must be the same on the

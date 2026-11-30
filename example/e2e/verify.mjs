@@ -77,6 +77,7 @@ try {
     assert.equal(await attr('card'), 'mt_2 card__root card__root--size_md')
     assert.equal(await attr('title'), 'card__title card__title--size_md')
     assert.equal(await attr('child-title'), 'card__title card__title--size_md')
+    assert.equal(await attr('class-names'), 'card__title card__title--size_md')
     assert.equal(await attr('body'), 'c_pink.700 card__body card__body--size_md')
     assert.equal(await attr('title', 'data-slot'), 'title')
     assert.equal(await style('title', 'fontWeight'), '700')
@@ -106,6 +107,7 @@ try {
   await check('sva (anonymous) slot context', async () => {
     assert.equal(await attr('alert'), 'd_flex gap_2 bd-w_1px bd-c_orange.400')
     assert.equal(await attr('alert-icon'), 'c_orange.600')
+    assert.equal(await attr('alert-class-names'), 'd_flex gap_2 bd-w_1px bd-c_orange.400')
   })
   await check('createRecipeContext with dataAttr', async () => {
     assert.equal(await attr('badge'), 'badge badge--tone_info')
@@ -129,6 +131,7 @@ try {
     await waitAttr('#card', 'mt_2 card__root card__root--size_lg')
     await waitAttr('#title', 'card__title card__title--size_lg')
     await waitAttr('#child-title', 'card__title card__title--size_lg')
+    await waitAttr('#class-names', 'card__title card__title--size_lg')
     await waitAttr('#body', 'c_pink.700 card__body card__body--size_lg')
     assert.equal(await attr('unstyled'), '')
   })
@@ -137,7 +140,10 @@ try {
     await waitAttr('#listed-body', 'card__body card__body--size_lg listed odd')
   })
   await check('cva variant after resume', async () => waitAttr('#fancy', 'fw_bold c_blue.600 fancy'))
-  await check('sva variant change after resume', async () => waitAttr('#alert', 'd_flex gap_2 bd-w_1px bd-c_green.400'))
+  await check('sva variant change after resume', async () => {
+    await waitAttr('#alert', 'd_flex gap_2 bd-w_1px bd-c_green.400')
+    await waitAttr('#alert-class-names', 'd_flex gap_2 bd-w_1px bd-c_green.400')
+  })
 
   // These parts render in child components that don't re-render: only the PropsProvider value changes.
   await check('PropsProvider change re-renders slot hosts, plain function parts and unserializable defaults', async () => {

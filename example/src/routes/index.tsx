@@ -18,8 +18,15 @@ import {
   Menu,
   MenuTitle,
   Tag,
+  useAlertClassNames,
+  useCardClassNames,
   useCardProps,
 } from '~/components/card'
+
+// renders its own markup with the title slot's class; only the card's slot store re-renders it
+const TitleClass = component$(() => <i id="class-names" class={useCardClassNames().title} />)
+
+const AlertRootClass = component$(() => <i id="alert-class-names" class={useAlertClassNames().root} />)
 
 const ChildTitle = component$(() => <CardTitle id="child-title">Title in a child component</CardTitle>)
 
@@ -91,6 +98,7 @@ export default component$(() => {
         <CardTitle id="title">Slot recipe card</CardTitle>
         <CardTitle id="default-title" />
         <ChildTitle />
+        <TitleClass />
         <CardBody id="body" color="pink.700">
           Body text
         </CardBody>
@@ -125,6 +133,7 @@ export default component$(() => {
 
       <Alert id="alert" status={count.value % 2 === 0 ? 'warn' : 'ok'}>
         <AlertIcon id="alert-icon">!</AlertIcon>
+        <AlertRootClass />
         sva context
       </Alert>
 

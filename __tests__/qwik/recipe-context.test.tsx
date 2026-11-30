@@ -235,6 +235,54 @@ describe('class lists on recipe context parts', () => {
   })
 })
 
+// Module scope: a component$ may only capture top-level bindings.
+const classNamesContext = createSlotRecipeContext(slotButton, { id: 'class-names' })
+const ClassNamesRoot = classNamesContext.withProvider('div', 'root')
+const ClassNamesIcon = component$(() => <svg class={classNamesContext.useClassNames().icon} />)
+
+const classNamesCard = sva({
+  className: 'card',
+  slots: ['root', 'title'],
+  base: { title: { fontWeight: 'bold' } },
+  variants: { size: { sm: { title: { fontSize: 'sm' } }, lg: { title: { fontSize: 'lg' } } } },
+})
+const cardContext = createSlotRecipeContext(classNamesCard)
+const CardRoot = cardContext.withProvider('div', 'root')
+const CardTitle = cardContext.withContext('h2', 'title')
+const CustomTitle = component$(() => <h3 class={cardContext.useClassNames().title} />)
+
+describe('slot recipe context useClassNames', () => {
+  test('a custom part reads its slot class from the root variant', async () => {
+    const document = await render(
+      <ClassNamesRoot visual="solid">
+        <ClassNamesIcon />
+      </ClassNamesRoot>,
+    )
+
+    expect(document.querySelector('svg')?.getAttribute('class')).toBe(
+      'slot-button__icon slot-button__icon--visual_solid',
+    )
+  })
+
+  test('a custom part in an sva recipe gets the same class as withContext', async () => {
+    const document = await render(
+      <CardRoot size="lg">
+        <CardTitle />
+        <CustomTitle />
+      </CardRoot>,
+    )
+
+    expect(document.querySelector('h3')?.className).toBe(document.querySelector('h2')?.className)
+    expect(document.querySelector('h3')?.className).toBe('fw_bold fs_lg card__title')
+  })
+
+  test('useClassNames outside the root throws a missing provider error', async () => {
+    await expect(render(<ClassNamesIcon />)).rejects.toThrow(
+      'A component cannot access createSlotRecipeContext("slotButton") because it\'s missing its Provider.',
+    )
+  })
+})
+
 describe('slot recipe context PropsProvider', () => {
   test('PropsProvider sets variants and props on withProvider', async () => {
     const { withProvider, withContext, PropsProvider } = createSlotRecipeContext(slotButton, { id: 'props-a' })

@@ -67,7 +67,10 @@ const resolveProps = (props, slotStyles) => {
 const useSlotStyles = (ctx, part, props) => {
   const [variantProps, restProps] = part.recipe.splitVariantProps(props)
   const slots = part.recipe.__recipe__ !== undefined ? part.recipe(variantProps) : part.recipe.raw(variantProps)
-  if (part.recipe.__recipe__ === undefined) slots._classNameMap = part.recipe.classNameMap
+  if (part.recipe.__recipe__ === undefined) {
+    slots._classNameMap = part.recipe.classNameMap
+    slots._variantProps = variantProps
+  }
   const store = useStore({ slots }, { deep: false })
   store.slots = slots
   useContextProvider(createContextId(ctx), store)
@@ -145,6 +148,13 @@ export function createSlotRecipeContext(recipeInput, options) {
   const ctx = contextId('panda-slot-recipe', slotRecipeFn, contextName, options)
   const usePropsContext = () => useContext(createContextId(`${ctx}-props`), null)?.value
 
+  // Reading the slots subscribes the calling component$, so it re-renders when the root's variants change.
+  const useClassNames = () => {
+    const slots = useContext(createContextId(ctx), null)?.slots
+    if (!slots) throw new Error(`A component cannot access ${contextName} because it's missing its Provider.`)
+    return (slotRecipeFn.__recipe__ !== undefined ? slots : slotRecipeFn(slots._variantProps))
+  }
+
   const PropsProvider = (props) => jsx(PropsHost, { value: props.value, children: props.children, __ctx: `${ctx}-props` })
 
   const withRootProvider = (Component, partOptions) => {
@@ -178,5 +188,6 @@ export function createSlotRecipeContext(recipeInput, options) {
     withContext,
     PropsProvider,
     usePropsContext,
+    useClassNames,
   }
 }

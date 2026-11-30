@@ -72,6 +72,7 @@ export interface SlotRecipeContext<R extends SlotRecipeContextInput> {
   ) => SlotRecipeConsumerComponent<T, F>
   PropsProvider: ContextProviderComponent<Partial<SlotRecipePropsOf<R>> & DataAttrs>
   usePropsContext: () => SlotRecipePropsOf<R> | undefined
+  useClassNames: () => Record<SlotNameOf<R>, string>
 }
 
 type Props = Record<string, unknown>
@@ -127,7 +128,7 @@ function toClassName(value: ClassList | Signal<ClassList> | undefined): string |
   return cx(...Object.keys(value).filter((key) => (value as Record<string, unknown>)[key]))
 }
 
-type SlotStyles = Record<string, unknown> & { _classNameMap?: Record<string, string> }
+type SlotStyles = Record<string, unknown> & { _classNameMap?: Record<string, string>; _variantProps?: Props }
 
 interface SlotRecipeShape {
   splitVariantProps?: unknown
@@ -181,7 +182,10 @@ const resolveProps = (props: Props, slotStyles: unknown): Props => {
 const useSlotStyles = (ctx: string, part: SlotPart, props: Props): [SlotStyles, Props, Props] => {
   const [variantProps, restProps] = part.recipe.splitVariantProps(props)
   const slots = part.recipe.__recipe__ !== undefined ? part.recipe(variantProps) : part.recipe.raw(variantProps)
-  if (part.recipe.__recipe__ === undefined) slots._classNameMap = part.recipe.classNameMap
+  if (part.recipe.__recipe__ === undefined) {
+    slots._classNameMap = part.recipe.classNameMap
+    slots._variantProps = variantProps
+  }
   const store = useStore<SlotStore>({ slots }, { deep: false })
   store.slots = slots
   useContextProvider(createContextId<SlotStore>(ctx), store)
@@ -259,6 +263,13 @@ export function createSlotRecipeContext<R extends SlotRecipeContextInput>(recipe
   const ctx = contextId('panda-slot-recipe', slotRecipeFn, contextName, options)
   const usePropsContext = () => useContext(createContextId<PropsStore>(`${ctx}-props`), null)?.value
 
+  // Reading the slots subscribes the calling component$, so it re-renders when the root's variants change.
+  const useClassNames = () => {
+    const slots = useContext(createContextId<SlotStore>(ctx), null)?.slots
+    if (!slots) throw new Error(`A component cannot access ${contextName} because it's missing its Provider.`)
+    return (slotRecipeFn.__recipe__ !== undefined ? slots : slotRecipeFn(slots._variantProps)) as Record<string, string>
+  }
+
   const PropsProvider = (props: Props) => jsx(PropsHost, { value: props.value, children: props.children, __ctx: `${ctx}-props` })
 
   const withRootProvider = (Component: ElementType, partOptions?: SlotOptions) => {
@@ -292,5 +303,6 @@ export function createSlotRecipeContext<R extends SlotRecipeContextInput>(recipe
     withContext,
     PropsProvider,
     usePropsContext,
+    useClassNames,
   } as unknown as SlotRecipeContext<R>
 }

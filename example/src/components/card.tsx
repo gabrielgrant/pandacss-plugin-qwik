@@ -12,6 +12,7 @@ export const CardBody = cardContext.withContext('div', 'body')
 export const CardPropsProvider = cardContext.PropsProvider
 export const CardRoot = cardContext.withRootProvider('section')
 export const useCardProps = cardContext.usePropsContext
+export const useCardClassNames = cardContext.useClassNames
 
 const Link = component$<{ id?: string; href?: string; class?: string; color?: string }>((props) => (
   <a id={props.id} href={props.href} class={props.class} data-color={props.color}>
@@ -43,6 +44,7 @@ const alert = sva({
 const alertContext = createSlotRecipeContext(alert)
 export const Alert = alertContext.withProvider('div', 'root')
 export const AlertIcon = alertContext.withContext('span', 'icon')
+export const useAlertClassNames = alertContext.useClassNames
 
 export const badgeContext = createRecipeContext(badge)
 export const Badge = badgeContext.withContext('span', { dataAttr: true })
